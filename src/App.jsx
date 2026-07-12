@@ -61,6 +61,10 @@ export default function App() {
         body: JSON.stringify({ macros: savedTargets })
       });
       const data = await res.json();
+      if (!res.ok) {
+        // This line will now pop up the EXACT error from Python (e.g., "Overloaded Credentials")
+        throw new Error(data.error || "Failed to generate meals.");
+      }
       if (data.meals) setMeals(data.meals);
     } catch (err) {
       alert("Failed to generate meals.");
