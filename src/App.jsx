@@ -67,7 +67,7 @@ export default function App() {
       }
       if (data.meals) setMeals(data.meals);
     } catch (err) {
-      alert("Failed to generate meals.");
+      alert("Failed to generate meals."+err.message);
     } finally {
       setLoadingMeals(false);
     }
