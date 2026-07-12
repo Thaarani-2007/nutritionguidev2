@@ -15,22 +15,36 @@ export default function App() {
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [consumed, setConsumed] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0 });
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('https://func-nutrition-az9002026.azurewebsites.net', {
+      const res = await fetch('https://func-nutrition-az9002026.azurewebsites.net/api/user-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, user_id: 'test_user_01' })
       });
+
+      // 1. Check if the response is actually OK
+      if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+
       const data = await res.json();
-      setSavedTargets(data.dailyTargets);
-      alert("Profile Saved!");
+      console.log("SUCCESS! Data received:", data);
+
+      // 2. LOG THE KEY YOU ARE LOOKING FOR
+      console.log("Checking for dailyTargets:", data.dailyTargets);
+
+      if (data.dailyTargets) {
+        setSavedTargets(data.dailyTargets);
+        alert("Profile Saved!");
+      } else {
+        alert("Success! But the backend didn't return 'dailyTargets'. Check your console log!");
+      }
     } catch (err) {
-      alert("Failed to connect to backend.");
+      console.error("Frontend Logic Error:", err);
+      alert("Error: " + err.message);
     }
   };
+
 
   React.useEffect(() => {
     const handleMealLog = (e) => setConsumed(e.detail);
